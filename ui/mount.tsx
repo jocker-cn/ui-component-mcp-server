@@ -58,6 +58,12 @@ function HostedView() {
       })
     : undefined;
 
+  const updateModelContext = app && isConnected && app.getHostCapabilities()?.updateModelContext?.text
+    ? async (text: string) => {
+        await app.updateModelContext({ content: [{ type: "text", text }] }, { timeout: 5000 });
+      }
+    : undefined;
+
   return (
     <View
       data={data}
@@ -67,6 +73,7 @@ function HostedView() {
       isRunning={isRunning}
       call={canCall ? call : undefined}
       emit={emit}
+      updateModelContext={updateModelContext}
     />
   );
 }

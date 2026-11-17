@@ -23,9 +23,12 @@ const statusLabels: Record<OrderRecord["status"], string> = {
 const currency = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" });
 const emptySelection = new Set<string>();
 
-export default function RecordPicker({ data, isPreview, error, emit }: AppViewProps<{ records?: OrderRecord[] }>) {
+export default function RecordPicker({ data, isPreview, error, emit, updateModelContext }: AppViewProps<{ records?: OrderRecord[] }>) {
   const [selection, setSelection] = useState<{ rows: OrderRecord[]; ids: Set<string> }>();
   const [deliveryError, setDeliveryError] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareError, setShareError] = useState(false);
+  const [sharedSelection, setSharedSelection] = useState<{ rows: OrderRecord[]; ids: Set<string> }>();
 
   if (!data && !isPreview) {
     return <main className="record-picker"><p role="status">{error ?? "正在加载订单记录…"}</p></main>;
@@ -45,6 +48,26 @@ export default function RecordPicker({ data, isPreview, error, emit }: AppViewPr
       void emit("selection-changed", { selectedRecords }).catch(() => setDeliveryError(true));
     }
   }
+
+  async function shareSelection() {
+    if (!updateModelContext || sharing) return;
+    const selectedOrders = rows.filter(({ id }) => selected.has(id))
+      .map(({ id, status, amount }) => ({ id, status: statusLabels[status], amount }));
+    setSharing(true);
+    setShareError(false);
+    try {
+      const snapshot = { exampleData: !data?.records, currency: "CNY", selectedOrders };
+      await updateModelContext(`订单记录选择器中，用户确认同步到对话的最新选择：\n${JSON.stringify(snapshot)}`);
+      setSharedSelection({ rows, ids: selected });
+    } catch {
+      setShareError(true);
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  const selectionShared = sharedSelection?.rows === rows && sharedSelection.ids.size === selected.size
+    && [...selected].every((id) => sharedSelection.ids.has(id));
 
   function toggleRecord(id: string, checked: boolean) {
     const ids = new Set(selected);
@@ -66,9 +89,16 @@ export default function RecordPicker({ data, isPreview, error, emit }: AppViewPr
       <section className="record-card" aria-label="可选订单">
         <div className="record-toolbar">
           <p role="status" aria-live="polite">已选 <strong>{selected.size}</strong> / {rows.length} 条</p>
-          <button type="button" disabled={!interactive || selected.size === 0} onClick={() => updateSelection(new Set())}>
-            清空选择
-          </button>
+          <div className="record-actions">
+            <button type="button" disabled={!interactive || selected.size === 0} onClick={() => updateSelection(new Set())}>
+              清空选择
+            </button>
+            {updateModelContext && (
+              <button type="button" disabled={sharing} onClick={() => void shareSelection()}>
+                {sharing ? "同步中…" : "同步到对话"}
+              </button>
+            )}
+          </div>
         </div>
         <div className="record-scroll">
           <table>
@@ -112,6 +142,13 @@ export default function RecordPicker({ data, isPreview, error, emit }: AppViewPr
             </tbody>
           </table>
         </div>
+        {updateModelContext && (shareError
+          ? <p className="record-error" role="alert">未能同步到对话，请重试。</p>
+          : <p className="record-sync" role="status">
+              {selectionShared ? "已同步到对话，可以继续提问。"
+                : sharedSelection ? "选择已变更，请重新同步到对话。"
+                : "点击「同步到对话」后，助手就能在下一轮问题中引用你的选择。"}
+            </p>)}
         {deliveryError && <p className="record-error" role="alert">选择已更新，通知发送失败。</p>}
       </section>
     </main>

@@ -5,5 +5,6 @@ export interface AppViewProps<Data = Record<string, unknown>> {
   isConnecting: boolean;
   isRunning: boolean;
   call?(input?: Record<string, unknown>): Promise<void>;
+  updateModelContext?(text: string): Promise<void>;
   emit?(event: string, payload: Record<string, unknown>): Promise<void>;
 }
