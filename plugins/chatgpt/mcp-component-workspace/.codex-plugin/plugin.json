@@ -1,0 +1,30 @@
+{
+  "name": "mcp-component-workspace",
+  "version": "0.2.3",
+  "description": "use hsbc ui render",
+  "interface": {
+    "displayName": "HSBC UI",
+    "shortDescription": "use hsbc ui render",
+    "longDescription": "use hsbc ui render",
+    "category": "Productivity",
+    "capabilities": [
+      "选择订单",
+      "展示订单详情",
+      "查看经营分析",
+      "上下文与消息交互",
+      "服务端报价计算",
+      "文档与文件操作",
+      "宿主事件与显示模式"
+    ],
+    "defaultPrompt": [
+      "打开上下文与提问工作台，让我体验后台同步和发送分析消息。",
+      "打开订单报价计算器，数量 3、单价 19.99、折扣 10%。",
+      "打开文档工作台，读取接入指南并下载交接笔记。"
+    ],
+    "brandColor": "#2455C3",
+    "logo": "./assets/hsbc-logo.png",
+    "composerIcon": "./assets/hsbc-logo.png"
+  },
+  "apps": "./.app.json",
+  "skills": "./skills/"
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hsbc-ui-guide",
+  "version": "0.1.2",
+  "description": "介绍 HSBC UI plugin 的组件能力、适用场景和示例问题。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HSBC UI Guide",
+        "shortDescription": "介绍 HSBC UI 的组件与使用场景",
+        "longDescription": "通过一个介绍 Skill 说明 HSBC UI 的订单选择、经营看板、报价计算、文档交接及宿主交互场景。提供示例问题，不包含 MCP 服务、工具调用或实际 UI 渲染。",
+        "category": "Productivity",
+        "capabilities": [
+          "产品介绍",
+          "组件说明",
+          "入门示例"
+        ],
+        "defaultPrompt": [
+          "介绍一下 HSBC UI plugin。",
+          "HSBC UI 有哪些组件，分别适合什么场景？",
+          "给我几个体验 HSBC UI 的示例问题。"
+        ],
+        "brandColor": "#2455C3",
+        "logo": "./assets/hsbc-logo.png",
+        "composerIcon": "./assets/hsbc-logo.png"
+      }
+    }
+  }
+}

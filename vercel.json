@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "buildCommand": "npm run build",
+  "functions": {
+    "index.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "dist/{apps.json,apps/**,shared/**,server/**,views/**}"
+    }
+  }
+}

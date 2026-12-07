@@ -1,0 +1,37 @@
+:root {
+  font-family: var(--font-sans, system-ui, "Microsoft YaHei", sans-serif);
+  color: var(--color-text-primary, #20242b); background: var(--color-background-secondary, #f5f6f8);
+  color-scheme: light dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; }
+.scenario { --line: var(--color-border-secondary, #d8dce2); box-sizing: border-box; margin: auto; max-width: 1120px; padding: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.scenario * { box-sizing: border-box; }
+.scenario header { margin-bottom: 24px; }
+.scenario h1 { margin: 4px 0 10px; font-size: clamp(23px, 4vw, 30px); }
+.scenario p { line-height: 1.6; }
+.scenario .eyebrow { color: var(--color-text-secondary, #666); margin: 0; font-size: 12px; letter-spacing: .08em; }
+.connection { display: inline-block; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+.scenario-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { min-width: 0; background: var(--color-background-primary, Canvas); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.panel h2 { margin: 0 0 16px; font-size: 17px; }
+.scenario label { display: block; margin: 12px 0; font-size: 14px; }
+.scenario input:not([type="checkbox"]), .scenario textarea, .scenario select { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 9px; font: inherit; background: Field; color: FieldText; }
+.scenario textarea { min-height: 96px; resize: vertical; }
+.scenario input[type="checkbox"] { accent-color: #db0011; margin-right: 8px; }
+.scenario button { border: 1px solid var(--line); border-radius: 7px; background: ButtonFace; color: ButtonText; font: inherit; font-size: 14px; padding: 9px 12px; cursor: pointer; }
+.scenario button:disabled { cursor: default; opacity: .5; }
+.scenario button:focus-visible, .scenario input:focus-visible, .scenario textarea:focus-visible { outline: 2px solid #d40018; outline-offset: 3px; }
+.action { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.action small { flex-basis: 100%; }
+.scenario code { font-size: 11px; overflow-wrap: anywhere; color: var(--color-text-secondary, #6b6d76); }
+.scenario pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-background-secondary, #f2f3f5); padding: 12px; border-radius: 6px; font-size: 12px; max-height: 280px; overflow: auto; line-height: 1.5; }
+.scenario small, .scenario .hint { color: var(--color-text-secondary, #696b74); font-size: 12px; }
+.scenario .error { color: light-dark(#af0c20, #ff9b9b); }
+.scenario .success { color: light-dark(#146243, #8cddbb); }
+.scenario .metric { font-size: 32px; font-weight: 650; margin: 12px 0; }
+.scenario .event-list { padding-left: 18px; }
+.scenario .event-list li { margin: 14px 0; }
+.scenario .pill { display: inline-block; padding: 3px 7px; border-radius: 4px; background: var(--color-background-secondary, #f2f3f5); font-size: 12px; margin: 3px; }
+@media(max-width: 640px) { .scenario { padding: 16px; } .scenario-grid { grid-template-columns: minmax(0, 1fr); } .panel { padding: 14px; } }

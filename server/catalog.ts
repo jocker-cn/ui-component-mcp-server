@@ -43,16 +43,20 @@ export function registerApps(server: McpServer, apps: Awaited<ReturnType<typeof 
         description: config.description,
         inputSchema: config.inputSchema ?? emptyInput,
         annotations: { readOnlyHint: true },
-        _meta: { ui: { resourceUri: uri } },
+        _meta: {
+          ui: { resourceUri: uri },
+          ...(config.entrypoints && { "openai/ui": { entrypoints: config.entrypoints.map((type) => ({ type })) } }),
+        },
       },
-      (input) => {
+      async (input) => {
         if (id === "clock" && name === "get_server_time") {
           const time = new Date().toISOString();
           return { content: [{ type: "text", text: time }], structuredContent: { time } };
         }
+        const output = config.handler ? await config.handler(input) : input;
         return {
           content: [{ type: "text", text: `${title} is ready to display.` }],
-          structuredContent: input,
+          structuredContent: output,
         };
       },
     );
@@ -62,7 +66,13 @@ export function registerApps(server: McpServer, apps: Awaited<ReturnType<typeof 
         uri,
         mimeType: RESOURCE_MIME_TYPE,
         text: html,
-        ...(config.csp && { _meta: { ui: { csp: config.csp } } }),
+        _meta: {
+          ...(config.csp && { ui: { csp: config.csp } }),
+          ...(config.displayModes && { "openai/ui": {
+            availableDisplayModes: config.displayModes.filter((mode) => mode !== "pip"),
+            preferredDisplayMode: config.displayModes.includes("inline") ? "inline" : "fullscreen",
+          } }),
+        },
       }],
     }));
   }

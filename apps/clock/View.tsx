@@ -9,7 +9,7 @@ export default function Clock({ data, error, isPreview, isConnecting, isRunning,
 
   function refresh() {
     if (isPreview) setPreviewTime(new Date().toISOString());
-    else void call?.();
+    else void call?.().catch(() => undefined);
   }
 
   return (

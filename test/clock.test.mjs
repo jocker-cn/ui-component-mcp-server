@@ -6,18 +6,21 @@ import { test } from "node:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
 test("React components and Zod descriptions expose working MCP tools and resources", { timeout: 15_000 }, async (t) => {
-  const server = spawn(process.execPath, ["dist/server/main.js"], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: "0" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  t.after(() => server.kill());
-
-  const endpoint = await Promise.race([
-    once(server.stdout, "data").then(([output]) => output.toString().trim().split(" ").at(-1)),
-    once(server, "exit").then(([code]) => {
-      throw new Error(`MCP Server exited before listening (code ${code})`);
-    }),
-  ]);
+  let endpoint = process.env.MCP_TEST_URL;
+  if (!endpoint) {
+    const server = spawn(process.execPath, ["dist/server/main.js"], {
+      env: { ...process.env, HOST: "127.0.0.1", PORT: "0" },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    t.after(() => server.kill());
+  
+    endpoint = await Promise.race([
+      once(server.stdout, "data").then(([output]) => output.toString().trim().split(" ").at(-1)),
+      once(server, "exit").then(([code]) => {
+        throw new Error(`MCP Server exited before listening (code ${code})`);
+      }),
+    ]);
+  }
 
   const client = new Client({ name: "clock-smoke-test", version: "0.1.0" }, {
     capabilities: {
@@ -84,4 +87,29 @@ test("React components and Zod descriptions expose working MCP tools and resourc
     arguments: { records: [records[0], records[0]] },
   }).catch(() => ({ isError: true }));
   assert.equal(duplicate.isError, true);
+
+  for (const id of ["context-workbench", "document-workbench", "host-inspector", "quote-calculator"]) {
+    const name = `show_${id.replaceAll("-", "_")}`;
+    const tool = tools.find((item) => item.name === name);
+    assert.ok(tool, `Missing tool: ${name}`);
+    const result = await client.callTool({ name, arguments: {} });
+    assert.ok(!result.isError);
+    const { contents: [view] } = await client.readResource({ uri: tool._meta.ui.resourceUri });
+    assert.equal(view.mimeType, "text/html;profile=mcp-app");
+    assert.deepEqual(view._meta["openai/ui"].availableDisplayModes, ["inline", "fullscreen"]);
+    assert.doesNotMatch(view.text, /<script[^>]+src=|<link[^>]+stylesheet/);
+  }
+  assert.deepEqual(tools.find((t) => t.name === "show_host_inspector")._meta["openai/ui"].entrypoints, [{ type: "thread" }]);
+  const quote = await client.callTool({ name: "show_quote_calculator", arguments: { quantity: 3, unitPrice: 19.99, discountPercent: 10 } });
+  assert.equal(quote.structuredContent.subtotal, 59.97);
+  assert.equal(quote.structuredContent.total, 53.97);
+  assert.equal(quote.structuredContent.currency, "CNY");
+  assert.equal(new Date(quote.structuredContent.calculatedAt).toISOString(), quote.structuredContent.calculatedAt);
+  const free = await client.callTool({ name: "show_quote_calculator", arguments: { discountPercent: 100 } });
+  assert.equal(free.structuredContent.total, 0);
+  const invalidQuote = await client.callTool({ name: "show_quote_calculator", arguments: { quantity: -1 } }).catch(() => ({ isError: true }));
+  assert.equal(invalidQuote.isError, true);
+  const { contents: [guide] } = await client.readResource({ uri: "hsbc-ui://guides/component-integration" });
+  assert.equal(guide.mimeType, "text/markdown");
+  assert.match(guide.text, /HSBC UI/);
 });
